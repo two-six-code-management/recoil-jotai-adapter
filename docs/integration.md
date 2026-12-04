@@ -239,6 +239,7 @@ const total = useAtomValue(totalSelector);
 | `Cannot find module 'jotai'` | jotai は peer dependency なので、アプリ側に `jotai` をインストールする |
 | `Cannot find module 'react-dom'` | react-dom は peer dependency なので、アプリ側に `react-dom` をインストールする。React Native には対応しない |
 | `Cannot update "..." with an updater function before its value resolves` | 非同期の値が解決する前に updater 関数で set している。値を読んで解決を待ってから set する |
+| `Cannot get "..." before its value resolves while setting "..."` | selector の `set` の中で、解決前の非同期の値を `get` している。値を読んで解決を待ってから set する |
 | `Module '"recoil"' has no exported member 'xxx'` | 非対応 API を使っている。[事前チェック](#2-非対応-api-の事前チェック)を参照 |
 | 状態が画面間で共有されない | jotai が重複してインストールされている可能性がある。`npm ls jotai` で 1 つだけか確認し、`npm dedupe` を実行する |
 | CI で `npm ci` が失敗する | [CI / デプロイ環境](#5-ci--デプロイ環境)の接続要件を確認する |

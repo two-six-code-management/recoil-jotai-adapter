@@ -110,6 +110,27 @@ export const createGetter =
   };
 
 /**
+ * selector の set に渡す getter。
+ * 書き込み時は解決を待てないため、Recoil と同様に未解決の非同期の値を読むとエラーにする。
+ */
+export const createGetterForSet = (get: Getter, selectorLabel: string | undefined): GetRecoilValue => {
+  const getValue = createGetter(get);
+  return <T>(recoilValue: RecoilValue<T>): T => {
+    try {
+      return getValue(recoilValue);
+    } catch (error) {
+      if (!(error instanceof PendingDependency)) {
+        throw error;
+      }
+      const label = (recoilValue as { debugLabel?: string }).debugLabel ?? 'unknown';
+      throw new Error(
+        `Cannot get "${label}" before its value resolves while setting "${selectorLabel ?? 'unknown'}"`,
+      );
+    }
+  };
+};
+
+/**
  * updater 関数に渡す現在値を読む。Recoil と同様に、非同期の値は解決済みの値を渡す。
  * 未解決のときは updater に渡せる値が無いのでエラーにする。
  */
