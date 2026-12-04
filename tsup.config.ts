@@ -7,5 +7,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   target: 'es2020',
-  external: ['react', 'jotai'],
+  external: ['react', 'react-dom', 'jotai'],
 });
