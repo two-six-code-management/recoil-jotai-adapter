@@ -19,6 +19,7 @@ Recoil を使っている既存の React プロジェクトに recoil-jotai-adap
 | 項目 | 条件 |
 | --- | --- |
 | React | 17 以上（17.0.2 / 18.3.1 で動作確認済み） |
+| react-dom | 17 以上（React と同じバージョンを推奨）。描画をまとめるのに使うため必須で、React Native には対応しない |
 | jotai | 2 系（`^2.12.0` 以上）。jotai 3 系は Node.js 22.12 以上と TypeScript 5.5 以上が必要なため対象外 |
 | TypeScript | 4.6.4 / 5.5.4 で動作確認済み。4.8 未満では jotai に同梱の旧 TypeScript 向け型定義が使われる |
 | 置き換え元の Recoil | 0.4 系 / 0.7 系で動作確認済み |
@@ -51,7 +52,7 @@ grep -rnE "\b(useRecoilValueLoadable|useRecoilStateLoadable|useRecoilSnapshot|us
 ### 方法 A: GitHub のタグを指定する（推奨）
 
 ```sh
-npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.0" jotai@^2.20.3
+npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.1" jotai@^2.20.3
 ```
 
 `package.json` は次のようになります。
@@ -60,12 +61,12 @@ npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.0" jotai@
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.0"
+    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.1"
   }
 }
 ```
 
-- タグ（`#v0.2.0`）は必ず指定してください。省略するとインストールのたびに `main` の最新が入り、ビルド結果が変わる恐れがあります。
+- タグ（`#v0.2.1`）は必ず指定してください。省略するとインストールのたびに `main` の最新が入り、ビルド結果が変わる恐れがあります。
 - インストール時に `prepare` スクリプトでビルドされます。そのため `npm install` / `npm ci` を実行する環境にはネットワーク接続が必要です。
 
 ### 方法 B: npm レジストリから入れる
@@ -76,7 +77,7 @@ npm レジストリ（社内レジストリや GitHub Packages を含む）に�
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "npm:recoil-jotai-adapter@^0.2.0"
+    "recoil": "npm:recoil-jotai-adapter@^0.2.1"
   }
 }
 ```
@@ -86,7 +87,7 @@ npm レジストリ（社内レジストリや GitHub Packages を含む）に�
 通常の名前でインストールし、import 文を書き換えることもできます。
 
 ```sh
-npm i "recoil-jotai-adapter@github:two-six-code-management/recoil-jotai-adapter#v0.2.0" jotai@^2.20.3
+npm i "recoil-jotai-adapter@github:two-six-code-management/recoil-jotai-adapter#v0.2.1" jotai@^2.20.3
 npm uninstall recoil
 ```
 
@@ -180,7 +181,7 @@ git revert <切替コミット>
 新しいタグが出たら、タグを変えてインストールし直します。
 
 ```sh
-npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.0"
+npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.1"
 ```
 
 ## 7. jotai への段階的移行
@@ -236,6 +237,9 @@ const total = useAtomValue(totalSelector);
 | 症状 | 原因と対処 |
 | --- | --- |
 | `Cannot find module 'jotai'` | jotai は peer dependency なので、アプリ側に `jotai` をインストールする |
+| `Cannot find module 'react-dom'` | react-dom は peer dependency なので、アプリ側に `react-dom` をインストールする。React Native には対応しない |
+| `Cannot update "..." with an updater function before its value resolves` | 非同期の値が解決する前に updater 関数で set している。値を読んで解決を待ってから set する |
+| `Cannot get "..." before its value resolves while setting "..."` | selector の `set` の中で、解決前の非同期の値を `get` している。値を読んで解決を待ってから set する |
 | `Module '"recoil"' has no exported member 'xxx'` | 非対応 API を使っている。[事前チェック](#2-非対応-api-の事前チェック)を参照 |
 | 状態が画面間で共有されない | jotai が重複してインストールされている可能性がある。`npm ls jotai` で 1 つだけか確認し、`npm dedupe` を実行する |
 | CI で `npm ci` が失敗する | [CI / デプロイ環境](#5-ci--デプロイ環境)の接続要件を確認する |

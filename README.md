@@ -11,6 +11,8 @@ EOL を迎えた [Recoil](https://recoiljs.org/) の API を、[jotai](https://j
   - 一括切替後に、ファイル単位で少しずつ jotai ネイティブの書き方へ移行できる
 - family のパラメータは Recoil と同じく値で比較する（毎レンダー新しいオブジェクト・配列を渡しても同じ atom を返す）
 - 非同期 selector（Suspense）と、selector 内での非同期依存の `get` に対応
+  - updater 関数には解決済みの値が渡る（解決前に updater 関数で set すると、Recoil と同様に例外になる）
+- Web(react-dom)向け。React Native には対応しない
 
 ## 導入方法
 
@@ -20,12 +22,14 @@ EOL を迎えた [Recoil](https://recoiljs.org/) の API を、[jotai](https://j
 
 npm レジストリ（社内レジストリ / GitHub Packages 含む）に公開した場合:
 
+`jotai` と `react-dom` は peer dependency なので、アプリ側にインストールしてください。
+
 ```jsonc
 // package.json
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "npm:recoil-jotai-adapter@^0.2.0"
+    "recoil": "npm:recoil-jotai-adapter@^0.2.1"
   }
 }
 ```
@@ -36,7 +40,7 @@ GitHub リポジトリから直接インストールする場合（`prepare` で
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.0"
+    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.1"
   }
 }
 ```

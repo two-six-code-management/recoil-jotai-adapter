@@ -1,5 +1,6 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { batchUpdates } from './batch';
 import { DefaultValue } from './DefaultValue';
 import { toLoadable, type Loadable } from './Loadable';
 import { refreshRecoilValue } from './refresh';
@@ -66,7 +67,8 @@ export function useRecoilCallback<Args extends ReadonlyArray<unknown>, Return>(
 ): (...args: Args) => Return {
   const store = useStore();
   return useCallback(
-    (...args: Args) => fn(createCallbackInterface(store))(...args),
+    // Recoil と同様、コールバック内の更新をまとめて1回の再描画にする
+    (...args: Args) => batchUpdates(() => fn(createCallbackInterface(store))(...args)),
     // Recoil と同様、deps 省略時は毎レンダー作り直す（fn は通常毎レンダー新しい関数になる）
     // eslint-disable-next-line react-hooks/exhaustive-deps
     deps === undefined ? [store, fn] : [store, ...deps],
@@ -76,5 +78,8 @@ export function useRecoilCallback<Args extends ReadonlyArray<unknown>, Return>(
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useRecoilRefresher_UNSTABLE(recoilValue: RecoilValue<any>): () => void {
   const store = useStore();
-  return useCallback(() => refreshRecoilValue(store.set, recoilValue), [store, recoilValue]);
+  return useCallback(
+    () => batchUpdates(() => refreshRecoilValue(store.set, recoilValue)),
+    [store, recoilValue],
+  );
 }
