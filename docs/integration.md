@@ -19,6 +19,7 @@ Recoil を使っている既存の React プロジェクトに recoil-jotai-adap
 | 項目 | 条件 |
 | --- | --- |
 | React | 17 以上（17.0.2 / 18.3.1 で動作確認済み） |
+| react-dom | React と同じバージョン。描画をまとめるのに使うため必須で、React Native には対応しない |
 | jotai | 2 系（`^2.12.0` 以上）。jotai 3 系は Node.js 22.12 以上と TypeScript 5.5 以上が必要なため対象外 |
 | TypeScript | 4.6.4 / 5.5.4 で動作確認済み。4.8 未満では jotai に同梱の旧 TypeScript 向け型定義が使われる |
 | 置き換え元の Recoil | 0.4 系 / 0.7 系で動作確認済み |
@@ -236,6 +237,8 @@ const total = useAtomValue(totalSelector);
 | 症状 | 原因と対処 |
 | --- | --- |
 | `Cannot find module 'jotai'` | jotai は peer dependency なので、アプリ側に `jotai` をインストールする |
+| `Cannot find module 'react-dom'` | react-dom は peer dependency なので、アプリ側に `react-dom` をインストールする。React Native には対応しない |
+| `Cannot update "..." with an updater function before its value resolves` | 非同期の値が解決する前に updater 関数で set している。値を読んで解決を待ってから set する |
 | `Module '"recoil"' has no exported member 'xxx'` | 非対応 API を使っている。[事前チェック](#2-非対応-api-の事前チェック)を参照 |
 | 状態が画面間で共有されない | jotai が重複してインストールされている可能性がある。`npm ls jotai` で 1 つだけか確認し、`npm dedupe` を実行する |
 | CI で `npm ci` が失敗する | [CI / デプロイ環境](#5-ci--デプロイ環境)の接続要件を確認する |

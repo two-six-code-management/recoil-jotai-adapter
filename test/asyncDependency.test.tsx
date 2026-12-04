@@ -1,7 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Component, ReactNode, Suspense } from 'react';
 import { describe, expect, it } from 'vitest';
-import { atom, RecoilRoot, selector, useRecoilState, useRecoilValue } from '../src';
+import {
+  atom,
+  RecoilRoot,
+  selector,
+  useRecoilRefresher_UNSTABLE,
+  useRecoilState,
+  useRecoilValue,
+  useSetRecoilState,
+} from '../src';
 
 let seq = 0;
 const uniqueKey = (name: string) => `${name}-${seq++}`;
@@ -119,5 +127,90 @@ describe('非同期の依存', () => {
 
     fireEvent.click(button);
     expect(screen.getByTestId('value').textContent).toBe('10,20,30');
+  });
+
+  it('非同期の依存を refresh し続けても、default selector の atom は最後の値で解決する', async () => {
+    let fetchCount = 0;
+    const sourceState = selector<number>({
+      key: uniqueKey('source'),
+      get: async () => {
+        fetchCount += 1;
+        const count = fetchCount;
+        await delay(10);
+        return count;
+      },
+    });
+    const derivedState = atom<number>({
+      key: uniqueKey('derived'),
+      default: selector({
+        key: uniqueKey('derivedDefault'),
+        get: ({ get }) => get(sourceState) * 10,
+      }),
+    });
+
+    let refresh: () => void = () => {};
+    const Refresher = () => {
+      refresh = useRecoilRefresher_UNSTABLE(sourceState);
+      return null;
+    };
+    const Viewer = () => <span data-testid="value">{useRecoilValue(derivedState)}</span>;
+    renderInRoot(
+      <>
+        <Refresher />
+        <Viewer />
+      </>,
+    );
+    await screen.findByTestId('value');
+
+    // 前の取得が終わる前に次の refresh を重ねる
+    for (let i = 0; i < 3; i += 1) {
+      act(() => refresh());
+      await delay(5);
+    }
+
+    await waitFor(() => expect(screen.getByTestId('value').textContent).toBe(String(fetchCount * 10)));
+  });
+
+  it('非同期の値を持つ selector に updater 関数で書き込むと、解決済みの値が渡る', async () => {
+    const storeState = atom<number[]>({ key: uniqueKey('store'), default: [] });
+    const listState = selector<number[]>({
+      key: uniqueKey('list'),
+      get: async ({ get }) => {
+        await delay(10);
+        return [1, 2, ...get(storeState)];
+      },
+      set: ({ set }, newValue) => set(storeState, (newValue as number[]).slice(2)),
+    });
+
+    const Viewer = () => {
+      const [values, setValues] = useRecoilState(listState);
+      return (
+        <button type="button" data-testid="value" onClick={() => setValues((prev) => [...prev, 3])}>
+          {values.join(',')}
+        </button>
+      );
+    };
+    renderInRoot(<Viewer />);
+    fireEvent.click(await screen.findByTestId('value'));
+
+    expect((await screen.findByText('1,2,3')).textContent).toBe('1,2,3');
+  });
+
+  it('値が解決する前に updater 関数で更新すると、Recoil と同様に例外になる', () => {
+    const listState = atom<number[]>({
+      key: uniqueKey('list'),
+      default: (async () => {
+        await delay(10);
+        return [1, 2];
+      })(),
+    });
+    let setList: ReturnType<typeof useSetRecoilState<number[]>> = () => {};
+    const Writer = () => {
+      setList = useSetRecoilState(listState);
+      return null;
+    };
+    renderInRoot(<Writer />);
+
+    expect(() => setList((prev) => [...prev, 3])).toThrow(/before its value resolves/);
   });
 });
