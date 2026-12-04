@@ -213,4 +213,29 @@ describe('非同期の依存', () => {
 
     expect(() => setList((prev) => [...prev, 3])).toThrow(/before its value resolves/);
   });
+
+  it('selector の set の中で解決前の非同期の値を get すると、原因が分かる Error になる', () => {
+    const sourceState = atom<number[]>({
+      key: uniqueKey('source'),
+      default: (async () => {
+        await delay(10);
+        return [1, 2];
+      })(),
+    });
+    const storeState = atom<number[]>({ key: uniqueKey('store'), default: [] });
+    const appendState = selector<number>({
+      key: uniqueKey('append'),
+      get: () => 0,
+      set: ({ get, set }, newValue) => set(storeState, [...get(sourceState), newValue as number]),
+    });
+    let append: ReturnType<typeof useSetRecoilState<number>> = () => {};
+    const Writer = () => {
+      append = useSetRecoilState(appendState);
+      return null;
+    };
+    renderInRoot(<Writer />);
+
+    expect(() => append(3)).toThrow(Error);
+    expect(() => append(3)).toThrow(/before its value resolves/);
+  });
 });
