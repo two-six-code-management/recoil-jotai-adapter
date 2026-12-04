@@ -19,7 +19,7 @@ Recoil を使っている既存の React プロジェクトに recoil-jotai-adap
 | 項目 | 条件 |
 | --- | --- |
 | React | 17 以上（17.0.2 / 18.3.1 で動作確認済み） |
-| react-dom | React と同じバージョン。描画をまとめるのに使うため必須で、React Native には対応しない |
+| react-dom | 17 以上（React と同じバージョンを推奨）。描画をまとめるのに使うため必須で、React Native には対応しない |
 | jotai | 2 系（`^2.12.0` 以上）。jotai 3 系は Node.js 22.12 以上と TypeScript 5.5 以上が必要なため対象外 |
 | TypeScript | 4.6.4 / 5.5.4 で動作確認済み。4.8 未満では jotai に同梱の旧 TypeScript 向け型定義が使われる |
 | 置き換え元の Recoil | 0.4 系 / 0.7 系で動作確認済み |
