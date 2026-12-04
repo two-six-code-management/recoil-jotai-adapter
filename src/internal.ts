@@ -1,4 +1,4 @@
-import type { Getter, Setter } from 'jotai';
+import type { Atom, Getter, Setter } from 'jotai';
 import { RESET } from 'jotai/utils';
 import { DefaultValue } from './DefaultValue';
 import type {
@@ -108,6 +108,27 @@ export const createGetter =
     }
     return settled.value as T;
   };
+
+/**
+ * updater 関数に渡す現在値を読む。Recoil と同様に、非同期の値は解決済みの値を渡す。
+ * 未解決のときは updater に渡せる値が無いのでエラーにする。
+ */
+export const readCurrentForUpdate = <T>(get: Getter, anAtom: Atom<T>): T => {
+  const value: unknown = get(anAtom);
+  if (!isPromiseLike(value)) {
+    return value as T;
+  }
+  const settled = getSettled(value);
+  if (!settled) {
+    throw new Error(
+      `Cannot update "${anAtom.debugLabel ?? 'unknown'}" with an updater function before its value resolves`,
+    );
+  }
+  if (settled.status === 'rejected') {
+    throw settled.reason;
+  }
+  return settled.value as T;
+};
 
 const waitAndRetry = <T>(error: unknown, compute: () => T | Promise<T>): Promise<T> => {
   if (!(error instanceof PendingDependency)) {

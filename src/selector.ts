@@ -7,6 +7,7 @@ import {
   createSetter,
   evaluate,
   isRecoilValue,
+  readCurrentForUpdate,
   registerRecoilValue,
   resolveSetArg,
   trackIfPromise,
@@ -71,7 +72,7 @@ export function selector<T>(
 
   const selectorSet = options.set;
   const writableSelector = jotaiAtom(read, (get, set, update: RecoilSetArg<T> | typeof RESET) => {
-    const newValue = resolveSetArg(update, () => get(writableSelector));
+    const newValue = resolveSetArg(update, () => readCurrentForUpdate(get, writableSelector));
     selectorSet(
       { get: createGetter(get), set: createSetter(set), reset: createResetter(set) },
       newValue,

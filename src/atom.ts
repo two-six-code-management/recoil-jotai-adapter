@@ -2,8 +2,10 @@ import { atom as jotaiAtom, type Getter } from 'jotai';
 import type { RESET } from 'jotai/utils';
 import {
   createGetter,
+  evaluate,
   isRecoilValue,
   isResetSignal,
+  readCurrentForUpdate,
   registerRecoilValue,
   resolveSetArg,
   trackIfPromise,
@@ -29,7 +31,7 @@ export function atom<T>(options: AtomOptions<T>): RecoilState<T> {
     }
     const defaultValue = options.default;
     return isRecoilValue(defaultValue)
-      ? createGetter(get)(defaultValue as RecoilValue<T>)
+      ? evaluate(() => createGetter(get)(defaultValue as RecoilValue<T>))
       : (defaultValue as T | Promise<T>);
   };
 
@@ -43,7 +45,7 @@ export function atom<T>(options: AtomOptions<T>): RecoilState<T> {
       return trackIfPromise(overwritten === EMPTY ? readDefault(get) : overwritten) as T;
     },
     (get, set, update: RecoilSetArg<T> | typeof RESET) => {
-      const next = resolveSetArg(update, () => get(recoilAtom));
+      const next = resolveSetArg(update, () => readCurrentForUpdate(get, recoilAtom));
       set(overwrittenAtom, isResetSignal(next) ? EMPTY : (next as T));
     },
   );

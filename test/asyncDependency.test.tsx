@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Component, ReactNode, Suspense } from 'react';
 import { describe, expect, it } from 'vitest';
-import { atom, RecoilRoot, selector, useRecoilValue } from '../src';
+import { atom, RecoilRoot, selector, useRecoilState, useRecoilValue } from '../src';
 
 let seq = 0;
 const uniqueKey = (name: string) => `${name}-${seq++}`;
@@ -86,5 +86,38 @@ describe('非同期の依存', () => {
     renderInRoot(<Viewer />);
 
     expect((await screen.findByTestId('error')).textContent).toBe('failed');
+  });
+
+  it('非同期の値に依存する selector を default にした atom は、解決するまでサスペンドしてから値を返す', async () => {
+    const sourceState = atom<number[]>({
+      key: uniqueKey('source'),
+      default: (async () => {
+        await delay(10);
+        return [1, 2];
+      })(),
+    });
+    const derivedState = atom<number[]>({
+      key: uniqueKey('derived'),
+      default: selector({
+        key: uniqueKey('derivedDefault'),
+        get: ({ get }) => get(sourceState).map((n) => n * 10),
+      }),
+    });
+
+    const Viewer = () => {
+      const [values, setValues] = useRecoilState(derivedState);
+      return (
+        <button type="button" data-testid="value" onClick={() => setValues((prev) => [...prev, 30])}>
+          {values.join(',')}
+        </button>
+      );
+    };
+    renderInRoot(<Viewer />);
+
+    const button = await screen.findByTestId('value');
+    expect(button.textContent).toBe('10,20');
+
+    fireEvent.click(button);
+    expect(screen.getByTestId('value').textContent).toBe('10,20,30');
   });
 });
