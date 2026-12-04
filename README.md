@@ -25,7 +25,7 @@ npm レジストリ（社内レジストリ / GitHub Packages 含む）に公開
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "npm:recoil-jotai-adapter@^0.2.0"
+    "recoil": "npm:recoil-jotai-adapter@^0.2.1"
   }
 }
 ```
@@ -36,7 +36,7 @@ GitHub リポジトリから直接インストールする場合（`prepare` で
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.0"
+    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.1"
   }
 }
 ```

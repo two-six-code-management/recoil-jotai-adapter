@@ -51,7 +51,7 @@ grep -rnE "\b(useRecoilValueLoadable|useRecoilStateLoadable|useRecoilSnapshot|us
 ### 方法 A: GitHub のタグを指定する（推奨）
 
 ```sh
-npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.0" jotai@^2.20.3
+npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.1" jotai@^2.20.3
 ```
 
 `package.json` は次のようになります。
@@ -60,12 +60,12 @@ npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.0" jotai@
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.0"
+    "recoil": "github:two-six-code-management/recoil-jotai-adapter#v0.2.1"
   }
 }
 ```
 
-- タグ（`#v0.2.0`）は必ず指定してください。省略するとインストールのたびに `main` の最新が入り、ビルド結果が変わる恐れがあります。
+- タグ（`#v0.2.1`）は必ず指定してください。省略するとインストールのたびに `main` の最新が入り、ビルド結果が変わる恐れがあります。
 - インストール時に `prepare` スクリプトでビルドされます。そのため `npm install` / `npm ci` を実行する環境にはネットワーク接続が必要です。
 
 ### 方法 B: npm レジストリから入れる
@@ -76,7 +76,7 @@ npm レジストリ（社内レジストリや GitHub Packages を含む）に�
 {
   "dependencies": {
     "jotai": "^2.20.3",
-    "recoil": "npm:recoil-jotai-adapter@^0.2.0"
+    "recoil": "npm:recoil-jotai-adapter@^0.2.1"
   }
 }
 ```
@@ -86,7 +86,7 @@ npm レジストリ（社内レジストリや GitHub Packages を含む）に�
 通常の名前でインストールし、import 文を書き換えることもできます。
 
 ```sh
-npm i "recoil-jotai-adapter@github:two-six-code-management/recoil-jotai-adapter#v0.2.0" jotai@^2.20.3
+npm i "recoil-jotai-adapter@github:two-six-code-management/recoil-jotai-adapter#v0.2.1" jotai@^2.20.3
 npm uninstall recoil
 ```
 
@@ -180,7 +180,7 @@ git revert <切替コミット>
 新しいタグが出たら、タグを変えてインストールし直します。
 
 ```sh
-npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.0"
+npm i "recoil@github:two-six-code-management/recoil-jotai-adapter#v0.2.1"
 ```
 
 ## 7. jotai への段階的移行
